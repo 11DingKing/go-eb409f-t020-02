@@ -270,6 +270,10 @@ func (o *Orchestrator) ReportAnomaly(orderID, description string) (*workorder.Wo
 	if wo.State != workorder.StateInProgress {
 		return nil, fmt.Errorf("can only report anomaly for in-progress inspection (current: %s)", wo.State)
 	}
+	if wo.Anomaly == nil {
+		return nil, fmt.Errorf("no anomaly detected for order %s; call detect-anomaly first", orderID)
+	}
+
 	now := time.Now()
 	late := now.After(wo.Anomaly.ReportDeadline)
 	if late {
